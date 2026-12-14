@@ -6,9 +6,15 @@ import { cx, useReducedMotion, wait } from './motion';
 
 interface Order { id: string; name: string; price: number; status: string; delivered: boolean; tone: string }
 
+/** Dates are relative to today, so weekdays and the delivery estimate are always real calendar dates. */
+const DAY = 86_400_000;
+const day = (offset: number) => new Date(Date.now() + offset * DAY);
+const shortDate = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+const longDate = (d: Date) => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+
 const ORDERS: Order[] = [
-  { id: 'A1042', name: 'Ceramic pour-over set', price: 48, status: 'Delivered · Dec 9', delivered: true, tone: 'clay' },
-  { id: 'A1037', name: 'Linen throw blanket', price: 64, status: 'Delivered · Dec 3', delivered: true, tone: 'sky' },
+  { id: 'A1042', name: 'Stoneware mug, set of 2', price: 48, status: `Delivered · ${shortDate(day(-5))}`, delivered: true, tone: 'clay' },
+  { id: 'A1037', name: 'Linen throw blanket', price: 64, status: `Delivered · ${shortDate(day(-11))}`, delivered: true, tone: 'sky' },
   { id: 'A1051', name: 'Oak desk lamp', price: 89, status: 'In transit', delivered: false, tone: 'moss' },
 ];
 const orderById = (id: string) => ORDERS.find((o) => o.id === id)!;
@@ -93,7 +99,21 @@ export default function SupportChat() {
     const el = logRef.current;
     if (!el) return;
     el.scrollTo({ top: el.scrollHeight, behavior: reduced ? 'auto' : 'smooth' });
-  }, [msgs, typing, reduced]);
+  }, [msgs, typing, chips, reduced]);
+
+  // When the suggestion row wraps or a card changes height, the log shrinks or grows.
+  // If the reader was at the bottom, keep them there so nothing sits under the composer.
+  useEffect(() => {
+    const el = logRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    let atBottom = true;
+    const onScroll = () => { atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 48; };
+    const ro = new ResizeObserver(() => { if (atBottom) el.scrollTop = el.scrollHeight; });
+    ro.observe(el);
+    Array.from(el.children).forEach((child) => ro.observe(child));
+    el.addEventListener('scroll', onScroll, { passive: true });
+    return () => { ro.disconnect(); el.removeEventListener('scroll', onScroll); };
+  }, [msgs]);
 
   const push = (m: Omit<Msg, 'id'>) => setMsgs((list) => [...list, { ...m, id: (idRef.current += 1) }]);
   const updateCard = (id: number, patch: Partial<Card>) =>
@@ -324,9 +344,9 @@ export default function SupportChat() {
         const order = orderById(card.orderId);
         const steps = order.delivered
           ? [['Ordered', 'done'], ['Shipped', 'done'], ['In transit', 'done'], ['Out for delivery', 'done'], [order.status, 'current']]
-          : [['Ordered · Dec 10', 'done'], ['Shipped · Dec 11', 'done'], ['In transit · Regional hub, Dec 13', 'current'], ['Out for delivery', 'todo'], ['Delivered', 'todo']];
+          : [[`Ordered · ${shortDate(day(-4))}`, 'done'], [`Shipped · ${shortDate(day(-3))}`, 'done'], [`In transit · Regional hub, ${shortDate(day(-1))}`, 'current'], ['Out for delivery', 'todo'], ['Delivered', 'todo']];
         return (
-          <CardShell title={`Order #${order.id}`} status={<span className={cx('im-pill', order.delivered ? 'is-done' : 'is-info')}>{order.delivered ? 'Delivered' : 'Arriving Tue, Dec 16'}</span>}>
+          <CardShell title={`Order #${order.id}`} status={<span className={cx('im-pill', order.delivered ? 'is-done' : 'is-info')}>{order.delivered ? 'Delivered' : `Arriving ${longDate(day(2))}`}</span>}>
             <div className="im-refund-order"><Thumb tone={order.tone} /><span>{order.name}<small>Tracking 1Z 84A 2219 0035</small></span></div>
             <ol className="im-track">
               {steps.map(([label, state]) => (

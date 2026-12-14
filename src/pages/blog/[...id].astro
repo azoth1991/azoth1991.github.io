@@ -2,7 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Giscus from '../../components/Giscus.astro';
-import { BASE_URL } from '../../consts';
+import { BASE_URL, formatDate } from '../../consts';
 export async function getStaticPaths() {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
   return posts.map((post) => ({ params: { id: post.id }, props: { post, posts } }));
@@ -21,7 +21,7 @@ const tocHeadings = headings.filter((heading) => heading.depth <= 3);
       <div class="mb-4 flex justify-center gap-2">{post.data.tags.map((tag: string) => <span class="text-xs text-[var(--accent)]">#{tag}</span>)}</div>
       <h1 class="text-4xl font-semibold leading-tight tracking-[-.035em] sm:text-6xl">{post.data.title}</h1>
       <p class="mx-auto mt-5 max-w-2xl text-lg text-[var(--muted)]">{post.data.description}</p>
-      <time class="mt-6 block text-sm text-[var(--muted)]">{post.data.pubDate.toLocaleDateString('en-US', { dateStyle: 'long' })}</time>
+      <time class="mt-6 block text-sm text-[var(--muted)]">{formatDate(post.data.pubDate)}</time>
     </header>
     <div class="mx-auto mt-16 grid max-w-6xl gap-12 lg:grid-cols-[minmax(0,46rem)_13rem]">
       <div class="prose"><Content /></div>

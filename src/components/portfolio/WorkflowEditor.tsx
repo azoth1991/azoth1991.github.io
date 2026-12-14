@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from 'react';
-import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
+import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { clamp, cx, ease, useReducedMotion } from './motion';
 
@@ -33,7 +33,7 @@ type Drag =
 interface Picker { from: string; port: Port; x: number; y: number }
 interface Reject { id: number; a: Vec; b: Vec }
 interface ActionResult { id: string; title: string; channel: string; sent: number; rate: number; conv: number }
-interface RunResult { entered: number; sent: number; conv: number; rate: number; hasEnd: boolean; actions: ActionResult[] }
+interface RunResult { entered: number; sent: number; conv: number; rate: number; hasEnd: boolean; actions: ActionResult[]; skipped: string[] }
 interface RunPlan {
   start: number;
   total: number;
@@ -51,12 +51,14 @@ const NH = 88;
 const STEP = 720;
 const PANEL_W = 340;
 const TYPE_ORDER: NodeType[] = ['trigger', 'branch', 'action', 'delay', 'end'];
+/** A delay step where two or more paths join is drawn as a merge. */
+const MERGE_ICON = 'M4 2.5v2c0 2 4 3 4 5.5v3.5M12 2.5v2c0 2-4 3-4 5.5';
 
 const META: Record<NodeType, { label: string; hint: string; icon: string }> = {
   trigger: { label: 'Trigger', hint: 'Who enters the flow', icon: 'M8 7.5a2.75 2.75 0 1 0 0-5.5 2.75 2.75 0 0 0 0 5.5ZM2.75 14c0-2.9 2.35-4.5 5.25-4.5s5.25 1.6 5.25 4.5' },
   branch: { label: 'Branch', hint: 'Split traffic A/B', icon: 'M8 2v4.5M8 6.5 4 11v3M8 6.5l4 4.5v3' },
   action: { label: 'Action', hint: 'Send a push or email', icon: 'M2.5 7.6 13.5 2.5 9.6 13.5 7.7 8.6Z' },
-  delay: { label: 'Delay', hint: 'Wait before continuing', icon: 'M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12ZM8 5v3.2l2 1.3' },
+  delay: { label: 'Delay', hint: 'Wait, then continue', icon: 'M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12ZM8 5v3.2l2 1.3' },
   end: { label: 'End', hint: 'Measure conversion', icon: 'M4 14V2.5M4 3h8l-1.8 2.8L12 8.6H4' },
 };
 
@@ -174,17 +176,23 @@ function topoOrder(ids: string[], edges: FlowEdge[]) {
   return order;
 }
 
-function computePlan(nodes: FlowNode[], edges: FlowEdge[]): Omit<RunPlan, 'start'> {
-  const byId = new Map(nodes.map((n) => [n.id, n]));
-  const roots = nodes.filter((n) => n.type === 'trigger').map((n) => n.id);
+/** Steps that a Trigger can reach. Anything else is "not connected" and is skipped by Run. */
+function reachableFromTriggers(nodes: FlowNode[], edges: FlowEdge[]) {
   const reach = new Set<string>();
-  const stack = [...roots];
+  const stack = nodes.filter((n) => n.type === 'trigger').map((n) => n.id);
   while (stack.length) {
     const id = stack.pop()!;
     if (reach.has(id)) continue;
     reach.add(id);
     edges.forEach((e) => e.from === id && stack.push(e.to));
   }
+  return reach;
+}
+
+function computePlan(nodes: FlowNode[], edges: FlowEdge[]): Omit<RunPlan, 'start'> {
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const roots = nodes.filter((n) => n.type === 'trigger').map((n) => n.id);
+  const reach = reachableFromTriggers(nodes, edges);
   const sub = edges.filter((e) => reach.has(e.from) && reach.has(e.to));
   const order = topoOrder([...reach], sub);
   const depth: Record<string, number> = {};
@@ -249,6 +257,7 @@ function computePlan(nodes: FlowNode[], edges: FlowEdge[]): Omit<RunPlan, 'start
       conv,
       rate: entered ? conv / entered : 0,
       hasEnd: order.some((id) => byId.get(id)!.type === 'end'),
+      skipped: nodes.filter((n) => !reach.has(n.id)).map((n) => n.title || 'Untitled step'),
       actions,
     },
   };
@@ -502,6 +511,9 @@ export default function WorkflowEditor() {
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
       if ((e.target as HTMLElement).closest('.wf-panel, .wf-picker, .wf-result')) return;
+      // A plain wheel scrolls the page. Only Ctrl/⌘ + wheel (and trackpad pinch, which
+      // browsers report as ctrlKey) zooms the canvas.
+      if (!e.ctrlKey && !e.metaKey) { hintRef.current(); return; }
       e.preventDefault();
       const r = el.getBoundingClientRect();
       const delta = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
@@ -512,6 +524,11 @@ export default function WorkflowEditor() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  /**
+   * Pan so the selected step sits in the part of the canvas the panel leaves free.
+   * The steps connected to it are kept in view too when they fit; otherwise the
+   * selected step wins.
+   */
   const ensureVisible = (id: string) => {
     const el = canvasRef.current;
     const n = nodesRef.current.find((x) => x.id === id);
@@ -520,18 +537,41 @@ export default function WorkflowEditor() {
     const W = el.clientWidth;
     const H = el.clientHeight;
     const compact = W < 720;
-    const right = W - (compact ? 0 : PANEL_W + 12) - 24;
-    const bottom = H - (compact ? H * 0.58 : 0) - 16;
-    const sx = n.x * v.k + v.x;
-    const sy = n.y * v.k + v.y;
+    const area = { left: 24, top: 16, right: W - (compact ? 0 : PANEL_W + 12) - 24, bottom: H - (compact ? H * 0.58 : 0) - 16 };
+    const neighbourIds = new Set(edgesRef.current.flatMap((e) => (e.from === id ? [e.to] : e.to === id ? [e.from] : [])));
+    const neighbours = nodesRef.current.filter((x) => neighbourIds.has(x.id));
+    const box = (list: FlowNode[]) => ({
+      l: Math.min(...list.map((x) => x.x)) * v.k + v.x,
+      t: Math.min(...list.map((x) => x.y)) * v.k + v.y,
+      r: Math.max(...list.map((x) => x.x + NW)) * v.k + v.x,
+      b: Math.max(...list.map((x) => x.y + NH)) * v.k + v.y,
+    });
+    let b = box([n, ...neighbours]);
+    if (b.r - b.l > area.right - area.left || b.b - b.t > area.bottom - area.top) b = box([n]);
     let dx = 0;
     let dy = 0;
-    if (sx + NW * v.k > right) dx = right - (sx + NW * v.k);
-    if (sx + dx < 24) dx = 24 - sx;
-    if (sy + NH * v.k > bottom) dy = bottom - (sy + NH * v.k);
-    if (sy + dy < 16) dy = 16 - sy;
+    if (b.r > area.right) dx = area.right - b.r;
+    if (b.l + dx < area.left) dx = area.left - b.l;
+    if (b.b > area.bottom) dy = area.bottom - b.b;
+    if (b.t + dy < area.top) dy = area.top - b.t;
     if (dx || dy) tweenVp({ ...v, x: v.x + dx, y: v.y + dy }, 300);
   };
+
+  /* ---- wheel hint ---- */
+
+  const [wheelHint, setWheelHint] = useState(false);
+  const [modKey, setModKey] = useState('Ctrl');
+  const hintTimer = useRef(0);
+  const hintRef = useRef(() => {});
+  hintRef.current = () => {
+    setWheelHint(true);
+    window.clearTimeout(hintTimer.current);
+    hintTimer.current = window.setTimeout(() => setWheelHint(false), 1400);
+  };
+  useEffect(() => {
+    if (/Mac|iPhone|iPad/.test(navigator.platform)) setModKey('⌘');
+    return () => window.clearTimeout(hintTimer.current);
+  }, []);
 
   /* ---- feedback ---- */
 
@@ -674,7 +714,8 @@ export default function WorkflowEditor() {
     setResult(null);
     const ns = nodesRef.current;
     if (!ns.some((n) => n.type === 'trigger')) { showToast('Add a Trigger to start the flow', 'error'); return; }
-    const missing = ns.filter((n) => !isConfigured(n));
+    const reach = reachableFromTriggers(ns, edgesRef.current);
+    const missing = ns.filter((n) => reach.has(n.id) && !isConfigured(n));
     if (missing.length) {
       setAttention(missing.map((n) => n.id));
       window.setTimeout(() => setAttention([]), 480);
@@ -685,6 +726,10 @@ export default function WorkflowEditor() {
     setSelectedId(null);
     setSelectedEdge(null);
     const plan = computePlan(ns, edgesRef.current);
+    if (plan.result.skipped.length) {
+      const k = plan.result.skipped.length;
+      showToast(`${k} unconnected step${k > 1 ? 's' : ''} will be skipped`);
+    }
     if (reducedRef.current) { setResultLeaving(false); setResult(plan.result); return; }
     const r: RunPlan = { ...plan, start: performance.now() + 120 };
     runRef.current = r;
@@ -899,6 +944,12 @@ export default function WorkflowEditor() {
   nodes.forEach((n) => snapshots.current.set(n.id, n));
   const panelOpen = Boolean(selectedId && nodes.some((n) => n.id === selectedId));
   const lifted = drag?.kind === 'node' && drag.moved ? drag.id : null;
+  const reach = reachableFromTriggers(nodes, edges);
+  const indegree = new Map<string, number>();
+  edges.forEach((e) => indegree.set(e.to, (indegree.get(e.to) ?? 0) + 1));
+  const isMerge = (n: FlowNode) => n.type === 'delay' && (indegree.get(n.id) ?? 0) >= 2;
+  const iconOf = (n: FlowNode) => (isMerge(n) ? MERGE_ICON : META[n.type].icon);
+  const typeLabelOf = (n: FlowNode) => (isMerge(n) ? 'Merge · Delay' : META[n.type].label);
   const snapTarget = drag?.kind === 'wire' ? drag.snap : null;
 
   const midpoint = (id: string): Vec | null => {
@@ -952,8 +1003,7 @@ export default function WorkflowEditor() {
         <Field label="Traffic split" htmlFor={f('split')} hint="Each user is assigned to one path at random.">
           <div className="wf-split">
             <div className="wf-split-values" aria-hidden="true"><span><b>A</b> {a}%</span><span><b>B</b> {100 - a}%</span></div>
-            <div className="wf-split-bar" aria-hidden="true"><span style={{ transform: `scaleX(${a / 100})` }} /></div>
-            <input id={f('split')} type="range" min={10} max={90} step={5} value={a} aria-valuetext={`Path A ${a} percent, path B ${100 - a} percent`} onChange={(e) => set({ split: Number(e.target.value) })} />
+            <input id={f('split')} className="wf-range" style={{ '--pct': `${((a - 10) / 80) * 100}%` } as CSSProperties} type="range" min={10} max={90} step={5} value={a} aria-valuetext={`Path A ${a} percent, path B ${100 - a} percent`} onChange={(e) => set({ split: Number(e.target.value) })} />
           </div>
         </Field>
       );
@@ -1004,9 +1054,9 @@ export default function WorkflowEditor() {
     return (
       <>
         <header className="wf-panel-head">
-          <span className={`wf-ico wf-ico-${n.type}`}><Icon d={META[n.type].icon} /></span>
+          <span className={`wf-ico wf-ico-${n.type}`}><Icon d={iconOf(n)} /></span>
           <div className="wf-panel-heading">
-            <p className="wf-panel-type">{META[n.type].label}</p>
+            <p className="wf-panel-type">{typeLabelOf(n)}</p>
             <h4 className="wf-panel-title">{n.title || 'Untitled step'}</h4>
           </div>
           <button type="button" className="wf-icon-btn" aria-label="Close settings" onClick={() => closePanel(true)}>
@@ -1014,6 +1064,7 @@ export default function WorkflowEditor() {
           </button>
         </header>
         <div className="wf-panel-body">
+          {n.type !== 'trigger' && !reach.has(n.id) && <p className="wf-panel-note is-neutral"><span className="wf-dot-muted" aria-hidden="true" />Not connected to a Trigger yet. Run will skip this step until a path leads here.</p>}
           {!isConfigured(n) && <p className="wf-panel-note"><span className="wf-dot-warn" aria-hidden="true" />Finish the highlighted fields to include this step in a run.</p>}
           <Field label="Name" htmlFor={f('name')}>
             <input id={f('name')} type="text" value={n.title} maxLength={40} onChange={(e) => updateNode(n.id, { title: e.target.value })} />
@@ -1160,6 +1211,7 @@ export default function WorkflowEditor() {
               const active = t !== undefined && elapsed >= t && elapsed < t + 560;
               const done = t !== undefined && elapsed >= t + 560;
               const summary = summaryOf(n);
+              const orphan = n.type !== 'trigger' && !reach.has(n.id);
               return (
                 <div
                   key={n.id}
@@ -1181,14 +1233,16 @@ export default function WorkflowEditor() {
                     role="button"
                     tabIndex={0}
                     aria-pressed={selectedId === n.id}
-                    aria-label={`${META[n.type].label} step: ${n.title}. ${summary}.${ok ? '' : ' Needs setup.'} Press Enter to edit, arrow keys to move.`}
+                    aria-label={`${typeLabelOf(n)} step: ${n.title}. ${summary}.${orphan ? ' Not connected; Run will skip it.' : ''}${ok ? '' : ' Needs setup.'} Press Enter to edit, arrow keys to move.`}
                     onPointerDown={(e) => onNodePointerDown(e, n)}
                     onKeyDown={(e) => onNodeKeyDown(e, n)}
                   >
                     <div className="wf-card-head">
-                      <span className={`wf-ico wf-ico-${n.type}`}><Icon d={META[n.type].icon} /></span>
-                      <span className="wf-card-type">{META[n.type].label}</span>
-                      {!ok && <span className="wf-badge-warn"><span className="wf-dot-warn" aria-hidden="true" />Setup</span>}
+                      <span className={`wf-ico wf-ico-${n.type}`}><Icon d={iconOf(n)} /></span>
+                      <span className="wf-card-type">{typeLabelOf(n)}</span>
+                      {orphan
+                        ? <span className="wf-badge-muted"><span className="wf-dot-muted" aria-hidden="true" />Not connected</span>
+                        : !ok && <span className="wf-badge-warn"><span className="wf-dot-warn" aria-hidden="true" />Setup</span>}
                     </div>
                     <div className="wf-card-title">{n.title || 'Untitled step'}</div>
                     <div key={flash[n.id] ?? 0} className={cx('wf-card-summary', Boolean(flash[n.id]) && 'is-flash', !ok && 'is-empty')}>{summary}</div>
@@ -1301,8 +1355,11 @@ export default function WorkflowEditor() {
                 </ul>
               )}
               {!result.hasEnd && <p className="wf-result-note">Add an End step to measure conversion.</p>}
+              {result.skipped.length > 0 && <p className="wf-result-note">Skipped {result.skipped.length} unconnected step{result.skipped.length > 1 ? 's' : ''}: {result.skipped.join(', ')}.</p>}
             </div>
           )}
+
+          <p className={cx('wf-wheel-hint', wheelHint && 'is-on')} aria-hidden="true">Hold {modKey} and scroll to zoom</p>
 
           <div className="wf-toast-region" role="status" aria-live="polite">
             {toast && <div key={toast.id} className={cx('wf-toast', toast.tone === 'error' && 'is-error')}>{toast.tone === 'error' && <Icon d="M8 5v3.5M8 11h.01M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12Z" />}{toast.msg}</div>}

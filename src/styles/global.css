@@ -11,7 +11,8 @@
 	--muted: #686f7d;
 	--line: rgba(20, 24, 32, 0.11);
 	--accent: #625df5;
-	--accent-2: #06b6d4;
+	--accent-2: #4f46e5;
+	--on-accent: #fff;
 }
 
 :root[data-theme="dark"] {
@@ -23,7 +24,8 @@
 	--muted: #969eae;
 	--line: rgba(255, 255, 255, 0.1);
 	--accent: #8b87ff;
-	--accent-2: #22d3ee;
+	--accent-2: #a5a1ff;
+	--on-accent: #0b0d14;
 }
 
 * { box-sizing: border-box; }
@@ -46,15 +48,19 @@ button, input { font: inherit; }
 
 .container { width: min(1120px, calc(100% - 2rem)); margin-inline: auto; }
 .glass { border: 1px solid var(--line); background: var(--surface); backdrop-filter: blur(18px); }
+.site-header { background: color-mix(in srgb, var(--surface-solid) 94%, transparent); }
 .eyebrow { color: var(--accent); font-size: .75rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
-.gradient-text { color: transparent; background: linear-gradient(110deg, var(--accent), var(--accent-2)); background-clip: text; }
+.gradient-text { color: var(--accent); }
 .card {
 	position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 1.25rem;
 	background: var(--surface); transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
 }
 .card:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); box-shadow: 0 20px 50px rgba(0,0,0,.09); }
-.reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
-.reveal.visible { opacity: 1; transform: none; }
+/* Content is visible by default; JS only hides blocks that start below the fold, then reveals them. */
+.reveal { transition: opacity .45s cubic-bezier(.2, 0, 0, 1), transform .45s cubic-bezier(.2, 0, 0, 1); }
+.reveal.reveal-pending { opacity: 0; transform: translateY(14px); }
+.reveal.reveal-instant { transition: none; }
+@media print { .reveal.reveal-pending { opacity: 1; transform: none; } }
 .prose { max-width: 46rem; font-size: 1.05rem; }
 .prose :where(h2,h3) { scroll-margin-top: 6rem; line-height: 1.25; margin: 2.5em 0 .75em; }
 .prose h2 { font-size: 1.7rem; }.prose h3 { font-size: 1.3rem; }
@@ -66,5 +72,5 @@ button, input { font: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
 	*, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
-	.reveal { opacity: 1; transform: none; }
+	.reveal.reveal-pending { opacity: 1; transform: none; }
 }

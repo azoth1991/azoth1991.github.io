@@ -23,8 +23,9 @@ const capabilities = [
       <p class="eyebrow">Portfolio</p>
       <h1 class="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">Selected Work</h1>
       <p class="mt-4 max-w-2xl text-[var(--muted)]">
-        Working rebuilds of past projects with mock data, covering design systems, UX for complex tools,
-        AI interaction and accessibility. Drag, type and click: they’re meant to be used, not just looked at.
+        Rebuilt from past projects with mock data. Ten-plus years of front-end work, distilled into two demos
+        about design systems, UX for complex tools, AI interaction and accessibility. Drag, type and click:
+        they’re meant to be used, not just looked at.
       </p>
     </section>
 
@@ -42,7 +43,7 @@ const capabilities = [
           </dl>
         </div>
         <div class="demo-frame reveal">
-          <div class="demo-bar" aria-hidden="true"><i></i><i></i><i></i><span>Journeys / Cart recovery</span><span class="demo-tag">Interactive demo</span></div>
+          <div class="demo-bar" aria-hidden="true"><i></i><i></i><i></i><span>Journeys / Cart recovery</span><span class="demo-tag">Rebuilt with mock data</span></div>
           <WorkflowEditor client:visible />
         </div>
         <div class="decisions">
@@ -51,12 +52,12 @@ const capabilities = [
             <p>The engine could run a cycle. We block it because a loop in a marketing flow means someone gets the same message again and again. The editor refuses at the moment of connection, with a red line, a short shake and a plain reason, instead of failing later in validation.</p>
           </section>
           <section class="decision reveal">
-            <h3>The settings panel never covers the canvas.</h3>
-            <p>Editing a step shouldn’t hide it. The panel docks on the right and the canvas re-centers so the selected node stays visible. Every change shows up in the node summary as you type, with a brief highlight on the exact line that changed.</p>
+            <h3>The settings panel never hides the step you’re editing.</h3>
+            <p>When a step opens in the side panel, the canvas pans so that step stays clear of the panel, along with the steps connected to it whenever they fit. Every change shows up in the node summary as you type, with a brief highlight on the line that changed.</p>
           </section>
           <section class="decision reveal">
             <h3>Cards show the key parameter; details live one click away.</h3>
-            <p>A node carries just enough to read the flow at a glance: split ratio, wait time, channel and timing. Everything else is in the panel. Incomplete steps get a quiet “Setup” marker rather than an error state, and Run lists what’s missing.</p>
+            <p>A node carries just enough to read the flow at a glance: split ratio, wait time, channel and timing. Everything else is in the panel. Incomplete steps get a quiet “Setup” marker, unconnected ones a “Not connected” marker, and Run says what it skipped.</p>
           </section>
         </div>
       </article>
@@ -74,7 +75,7 @@ const capabilities = [
           </dl>
         </div>
         <div class="demo-frame reveal">
-          <div class="demo-bar" aria-hidden="true"><i></i><i></i><i></i><span>Support assistant · Mobile</span><span class="demo-tag">Interactive demo</span></div>
+          <div class="demo-bar" aria-hidden="true"><i></i><i></i><i></i><span>Support assistant · Mobile</span><span class="demo-tag">Rebuilt with mock data</span></div>
           <SupportChat client:visible />
         </div>
         <div class="decisions">

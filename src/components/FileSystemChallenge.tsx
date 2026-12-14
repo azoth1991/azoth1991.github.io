@@ -177,13 +177,13 @@ export default function FileSystemChallenge() {
   return <div className="overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--surface-solid)] shadow-2xl shadow-black/10">
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] px-4 py-3">
       <div className="flex items-center gap-3">
-        <span className="grid size-8 place-items-center rounded-lg bg-[var(--accent)] text-sm font-bold text-white">FS</span>
+        <span className="grid size-8 place-items-center rounded-lg bg-[var(--accent)] text-sm font-bold text-[var(--on-accent)]">FS</span>
         <div><p className="text-sm font-semibold">In-memory File System</p><p className="text-[11px] text-[var(--muted)]">JavaScript · 1.5s limit · 128 MB</p></div>
       </div>
       <div className="flex gap-2">
         <button type="button" onClick={() => { stopCurrentRun(); setSource(STARTER_CODE); setResults([]); setLogs([]); }} className="rounded-xl border border-[var(--line)] px-3 py-2 text-xs font-medium text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--text)]">Reset</button>
         <button type="button" onClick={() => { stopCurrentRun(); setSource(SOLUTION_CODE); setResults([]); setLogs([]); }} className="rounded-xl border border-[var(--line)] px-3 py-2 text-xs font-medium text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--text)]">Load example</button>
-        <button type="button" disabled={running} aria-busy={running} onClick={runTests} className="min-w-24 rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60">{running ? 'Running…' : '▶ Run tests'}</button>
+        <button type="button" disabled={running} aria-busy={running} onClick={runTests} className="min-w-24 rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--on-accent)] transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60">{running ? 'Running…' : '▶ Run tests'}</button>
       </div>
     </div>
 

@@ -33,8 +33,32 @@ const imageUrl = image ? new URL(image, Astro.site) : undefined;
     <main><slot /></main>
     <Footer />
     <script>
-      const reveal = new IntersectionObserver((entries) => entries.forEach((entry) => entry.isIntersecting && entry.target.classList.add('visible')), { threshold: .12 });
-      document.querySelectorAll('.reveal').forEach((element) => reveal.observe(element));
+      // Progressive reveal: content is visible without JS. Only blocks that start below the fold are
+      // hidden, and each is shown as soon as it nears the viewport. Anything scrolled past (fast
+      // scrolling, anchor jumps) is shown instantly, so the page is never left blank.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        let pending = [...document.querySelectorAll('.reveal')].filter((el) => el.getBoundingClientRect().top > innerHeight * 0.9);
+        pending.forEach((el) => el.classList.add('reveal-pending'));
+        let frame = 0;
+        const check = () => {
+          frame = 0;
+          const limit = innerHeight * 1.05;
+          pending = pending.filter((el) => {
+            const rect = el.getBoundingClientRect();
+            if (rect.top > limit) return true;
+            // Already scrolled past, or landed deep in view after a jump: show at once, no fade.
+            if (rect.bottom < 0 || rect.top < innerHeight * 0.6) el.classList.add('reveal-instant');
+            el.classList.remove('reveal-pending');
+            return false;
+          });
+          if (!pending.length) { removeEventListener('scroll', onScroll); removeEventListener('resize', onScroll); }
+        };
+        const onScroll = () => { if (!frame) frame = requestAnimationFrame(check); };
+        addEventListener('scroll', onScroll, { passive: true });
+        addEventListener('resize', onScroll);
+        addEventListener('beforeprint', () => pending.forEach((el) => el.classList.remove('reveal-pending')));
+        check();
+      }
     </script>
   </body>
 </html>
