@@ -1,0 +1,216 @@
+---
+import '../styles/portfolio.css';
+import WorkflowEditor from '../components/portfolio/WorkflowEditor.tsx';
+import SupportChat from '../components/portfolio/SupportChat.tsx';
+import { BASE_URL } from '../consts';
+
+const title = 'Wen Zhou — Design Engineer';
+const description = 'Design Engineer who builds design systems and complex tools, turning design decisions into production systems that scale.';
+const email = 'hello@wenzhou.example';
+
+const capabilities = [
+  { title: 'Design Systems & Tokens', body: 'Token pipelines, themable primitives and documented components that design and code share.', icon: 'M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM9 11h4' },
+  { title: 'Complex Tool UX', body: 'Canvases, editors and dense data views that stay legible as they grow.', icon: 'M2.5 4.5h4v3h-4zM9.5 8.5h4v3h-4zM6.5 6h1.5a1.5 1.5 0 0 1 1.5 1.5V10' },
+  { title: 'AI Interaction', body: 'Structured responses, confirmation steps and honest fallbacks for assistant products.', icon: 'M8 2.5 9.3 6.7 13.5 8 9.3 9.3 8 13.5 6.7 9.3 2.5 8 6.7 6.7Z' },
+  { title: 'Accessibility (WCAG 2.1 AA)', body: 'Keyboard paths, focus management, live regions and contrast checked in review, not after.', icon: 'M8 4a1.25 1.25 0 1 0 0-2.5A1.25 1.25 0 0 0 8 4ZM3 6l5 1 5-1M8 7v3l-2.5 4M8 10l2.5 4' },
+  { title: 'React & TypeScript', body: 'Typed component APIs, state machines for interaction, and performance budgets for motion.', icon: 'M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5' },
+];
+---
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f8f9fb" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={`${BASE_URL}/favicon.svg`} />
+    <title>{title}</title>
+    <script is:inline>document.documentElement.classList.remove('no-js');</script>
+  </head>
+  <body>
+    <a class="skip-link" href="#work">Skip to work</a>
+
+    <header class="site-nav" id="top">
+      <nav class="container" aria-label="Primary">
+        <a class="brand" href="#top">Wen Zhou <span>· Design Engineer</span></a>
+        <div class="nav-links">
+          <a href="#work">Work</a>
+          <a href="#about">About</a>
+          <a href="#contact">Contact</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero container" aria-labelledby="hero-title">
+        <p class="eyebrow reveal">Design Engineer · Open to new roles</p>
+        <h1 id="hero-title" class="reveal">I turn design decisions into systems that ship.</h1>
+        <p class="hero-lede reveal">
+          I’m a front-end engineer with 10+ years of experience, working where design meets production:
+          <strong>design systems and tokens</strong>, <strong>UX for complex tools</strong>,
+          <strong>interaction patterns for AI products</strong>, and <strong>accessibility</strong> built in from the first component.
+        </p>
+        <div class="hero-links reveal">
+          <a class="btn btn-primary" href="#work">See the work</a>
+          <a class="btn btn-secondary" href="https://github.com/" rel="noopener">GitHub</a>
+          <a class="btn btn-secondary" href="https://www.linkedin.com/" rel="noopener">LinkedIn</a>
+          <a class="btn btn-secondary" href={`mailto:${email}`}>Email</a>
+        </div>
+        <dl class="hero-facts reveal">
+          <div><dt>Focus</dt><dd>Design systems</dd></div>
+          <div><dt>Builds</dt><dd>Editors &amp; complex tools</dd></div>
+          <div><dt>Ships with</dt><dd>React · TypeScript</dd></div>
+          <div><dt>Standard</dt><dd>WCAG 2.1 AA</dd></div>
+        </dl>
+      </section>
+
+      <section class="section container" id="work" aria-labelledby="work-title">
+        <div class="section-head reveal">
+          <h2 class="section-title" id="work-title">Selected work</h2>
+          <p class="section-sub">Two working demos rebuilt from past projects with mock data. Drag, type and click: they’re meant to be used, not looked at.</p>
+        </div>
+
+        <article class="project" aria-labelledby="p1-title">
+          <div class="project-head reveal">
+            <div>
+              <p class="project-index">01 · Complex tool UX</p>
+              <h3 class="project-title" id="p1-title">Marketing automation workflow editor</h3>
+            </div>
+            <p class="project-desc">A canvas for building audience journeys: branch, message, wait and measure. Designed so a marketer can build and sanity-check a flow without reading documentation.</p>
+            <dl class="project-meta">
+              <div><dt>Role</dt><dd>Design Engineer · Interaction &amp; front-end lead</dd></div>
+              <div><dt>Year</dt><dd>2024</dd></div>
+            </dl>
+          </div>
+          <div class="demo-frame reveal">
+            <div class="demo-bar" aria-hidden="true"><i></i><i></i><i></i><span>Journeys / Cart recovery</span><span class="demo-tag">Interactive demo</span></div>
+            <WorkflowEditor client:visible />
+          </div>
+          <div class="decisions">
+            <section class="decision reveal">
+              <h3>No loops is a product rule, not an engine limit.</h3>
+              <p>The engine could run a cycle. We block it because a loop in a marketing flow means someone gets the same message again and again. The editor refuses at the moment of connection, with a red line, a short shake and a plain reason, instead of failing later in validation.</p>
+            </section>
+            <section class="decision reveal">
+              <h3>The settings panel never covers the canvas.</h3>
+              <p>Editing a step shouldn’t hide it. The panel docks on the right and the canvas re-centers so the selected node stays visible. Every change shows up in the node summary as you type, with a brief highlight on the exact line that changed.</p>
+            </section>
+            <section class="decision reveal">
+              <h3>Cards show the key parameter; details live one click away.</h3>
+              <p>A node carries just enough to read the flow at a glance: split ratio, wait time, channel and timing. Everything else is in the panel. Incomplete steps get a quiet “Setup” marker rather than an error state, and Run lists what’s missing.</p>
+            </section>
+          </div>
+        </article>
+
+        <article class="project" aria-labelledby="p2-title">
+          <div class="project-head reveal">
+            <div>
+              <p class="project-index">02 · AI interaction</p>
+              <h3 class="project-title" id="p2-title">AI customer support chat</h3>
+            </div>
+            <p class="project-desc">An assistant for post-purchase support. It resolves the common cases with structured cards, and hands off to a person when it isn’t sure.</p>
+            <dl class="project-meta">
+              <div><dt>Role</dt><dd>Design Engineer · Conversation &amp; component design</dd></div>
+              <div><dt>Year</dt><dd>2025</dd></div>
+            </dl>
+          </div>
+          <div class="demo-frame reveal">
+            <div class="demo-bar" aria-hidden="true"><i></i><i></i><i></i><span>Support assistant · Mobile</span><span class="demo-tag">Interactive demo</span></div>
+            <SupportChat client:visible />
+          </div>
+          <div class="decisions">
+            <section class="decision reveal">
+              <h3>Structured cards instead of paragraphs.</h3>
+              <p>When the assistant needs a decision, such as which order or what went wrong, it asks with a card, not a paragraph. Choices are explicit and validated, and the card locks after submission, so the thread keeps an accurate record of what happened.</p>
+            </section>
+            <section class="decision reveal">
+              <h3>The amount gets its own confirmation step.</h3>
+              <p>Money is where a misunderstanding costs the most trust. The customer picks a reason first, then reviews the exact amount and where it goes. The button states the number, and nothing is submitted until they’ve seen it.</p>
+            </section>
+            <section class="decision reveal">
+              <h3>Low confidence goes to a person.</h3>
+              <p>When intent is unclear, the assistant asks one clarifying question, then offers a teammate with the conversation attached. A confident wrong answer costs more than a short handoff.</p>
+            </section>
+          </div>
+        </article>
+      </section>
+
+      <section class="section container" aria-labelledby="caps-title">
+        <div class="section-head reveal">
+          <h2 class="section-title" id="caps-title">What I bring</h2>
+          <p class="section-sub">The same skills behind both demos, applied across products and teams.</p>
+        </div>
+        <ul class="caps reveal">
+          {capabilities.map((cap) => (
+            <li class="cap">
+              <span class="cap-icon" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d={cap.icon} /></svg>
+              </span>
+              <h3>{cap.title}</h3>
+              <p>{cap.body}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="section container" id="about" aria-labelledby="about-title">
+        <div class="about">
+          <h2 class="section-title reveal" id="about-title">About</h2>
+          <div class="about-body reveal">
+            <p>I’ve spent more than ten years building front ends, mostly for tools people use all day. Over time my work has moved toward the seam between design and engineering: turning a design decision into a token, a component, a pattern, and finally a rule the whole product follows.</p>
+            <p>I like problems where interaction quality matters: editors, canvases, conversational interfaces. I work closely with designers from the first sketch, prototype in code early, and treat motion, accessibility and performance as part of the design rather than polish at the end.</p>
+            <ul class="about-list">
+              <li>Built and maintained component libraries used by multiple product teams</li>
+              <li>Led front-end architecture for canvas-based editors</li>
+              <li>Designed conversation patterns for assistant products</li>
+              <li>Ran accessibility reviews and keyboard-first QA</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer" id="contact">
+      <div class="container">
+        <div class="contact reveal">
+          <div>
+            <h2>Let’s build something precise.</h2>
+            <p>Open to Design Engineer and UX Engineer roles.</p>
+          </div>
+          <div class="contact-links">
+            <a class="btn btn-primary" href={`mailto:${email}`}>{email}</a>
+            <a class="btn btn-secondary" href="https://github.com/" rel="noopener">GitHub</a>
+            <a class="btn btn-secondary" href="https://www.linkedin.com/" rel="noopener">LinkedIn</a>
+          </div>
+        </div>
+        <div class="footnote">
+          <p>© {new Date().getFullYear()} Wen Zhou</p>
+          <p>All demo data is fictional. Built with Astro, React and TypeScript.</p>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const nav = document.querySelector('.site-nav');
+      const onScroll = () => nav?.classList.toggle('is-scrolled', window.scrollY > 8);
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+
+      const items = document.querySelectorAll('.reveal');
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+        items.forEach((el) => el.classList.add('is-visible'));
+      } else {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          });
+        }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+        items.forEach((el) => observer.observe(el));
+      }
+    </script>
+  </body>
+</html>
