@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import WorkflowEditor from '../components/portfolio/WorkflowEditor.tsx';
 import SupportChat from '../components/portfolio/SupportChat.tsx';
+import CreativeWork from '../components/portfolio/CreativeWork.astro';
 import '../styles/portfolio.css';
 
 const email = 'zhouwen1012@gmail.com';
@@ -112,6 +113,8 @@ const capabilities = [
         ))}
       </ul>
     </section>
+
+    <CreativeWork />
 
     <section class="container pf-section" aria-labelledby="contact-title">
       <div class="contact reveal">

@@ -1,0 +1,157 @@
+---
+// "Creative / Interactive Work": three personal explorations. Plain DOM + one module script,
+// no animation library. Behaviour lives in ./creative.ts, styles in ../../styles/creative.css.
+import '../../styles/creative.css';
+
+const heroWords = ['Make', 'the', 'next', 'launch', 'feel', 'inevitable.'];
+const typeScale = [
+  { name: 'Display', size: '64 / 1.0', sample: 'Motion' },
+  { name: 'Headline', size: '40 / 1.1', sample: 'Rhythm' },
+  { name: 'Title', size: '24 / 1.3', sample: 'Hierarchy' },
+  { name: 'Body', size: '16 / 1.7', sample: 'Spacing carries the reading order.' },
+  { name: 'Caption', size: '12 / 1.5', sample: 'Labels, meta, timestamps' },
+];
+const spacing = [4, 8, 12, 16, 24, 32, 48, 64];
+const ptItems = [
+  { id: 'field', name: 'Field', note: 'Generative grid study' },
+  { id: 'orbit', name: 'Orbit', note: 'Depth and lighting study' },
+  { id: 'tide', name: 'Tide', note: 'Type in motion study' },
+];
+const tag = 'Personal exploration — concept work';
+---
+<section class="container pf-section cw" id="creative" aria-labelledby="cw-title">
+  <div class="reveal">
+    <p class="eyebrow">Creative / Interactive Work</p>
+    <h2 class="mt-2 text-3xl font-semibold tracking-tight" id="cw-title">Personal explorations</h2>
+    <p class="mt-2 max-w-2xl text-[var(--muted)]">Three small pieces on scroll, depth and type. {tag}, made for this page rather than for a client.</p>
+  </div>
+
+  <!-- 01 · Scroll-driven hero -->
+  <article class="cw-piece" aria-labelledby="cw1-title">
+    <div class="cw-head reveal">
+      <p class="project-index">Exploration 01 · Scroll storytelling</p>
+      <h3 class="project-title" id="cw1-title">Scroll-driven marketing hero</h3>
+      <p class="cw-tech"><span>Built with</span> Canvas 2D redrawn in requestAnimationFrame, progress read from native page scroll (no wheel listeners), words and CTA moved with transform/opacity via Pointer Events.</p>
+    </div>
+    <div class="cw-hero-track" data-cw-hero>
+      <div class="cw-hero-sticky">
+        <div class="demo-frame cw-hero-frame">
+          <div class="demo-bar" aria-hidden="true"><i></i><i></i><i></i><span>Concept / Landing hero</span><span class="demo-tag">{tag}</span></div>
+          <div class="cw-hero">
+            <canvas class="cw-hero-canvas" aria-hidden="true"></canvas>
+            <div class="cw-hero-copy">
+              <p class="cw-hero-kicker">Keep scrolling</p>
+              <p class="cw-hero-title" role="heading" aria-level="4" aria-label={heroWords.join(' ')}>
+                {heroWords.map((w) => <span class="cw-word" aria-hidden="true">{w}</span>)}
+              </p>
+              <div class="cw-hero-late">
+                <p class="cw-hero-sub">The headline assembles as you scroll; the field leans away from your cursor.</p>
+                <span class="cw-magnet-zone"><a class="btn btn-primary cw-magnet" href="#cw2-title"><span>Next exploration</span><span aria-hidden="true">→</span></a></span>
+              </div>
+            </div>
+            <div class="cw-hero-progress" aria-hidden="true"><i></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- 02 · Interactive 3D -->
+  <article class="cw-piece" aria-labelledby="cw2-title">
+    <div class="cw-head reveal">
+      <p class="project-index">Exploration 02 · Interactive 3D</p>
+      <h3 class="project-title" id="cw2-title">Draggable 3D product card</h3>
+      <p class="cw-tech"><span>Built with</span> CSS 3D transforms (perspective, preserve-3d, translateZ layers) driven by Pointer Events, with a small spring-damper loop in requestAnimationFrame for inertia and return. No 3D library.</p>
+    </div>
+    <div class="demo-frame reveal">
+      <div class="demo-bar" aria-hidden="true"><i></i><i></i><i></i><span>Concept / Product visual</span><span class="demo-tag">{tag}</span></div>
+      <div class="cw-stage" data-cw-tilt>
+        <div class="cw-floor" aria-hidden="true"></div>
+        <div class="cw-card" tabindex="0" role="group" aria-roledescription="rotatable card" aria-label="Concept card. Drag, or use the arrow keys, to rotate it. Home resets.">
+          <div class="cw-layer cw-face"></div>
+          <div class="cw-layer cw-gloss" aria-hidden="true"><i></i></div>
+          <div class="cw-layer cw-shade" aria-hidden="true"></div>
+          <span class="cw-mark" aria-hidden="true">◆ Orbit</span>
+          <span class="cw-ring" aria-hidden="true"></span>
+          <span class="cw-orb" aria-hidden="true"></span>
+          <span class="cw-label" aria-hidden="true"><small>Concept 02</small>Depth study</span>
+        </div>
+        <div class="cw-stage-ui">
+          <span class="cw-hint">Drag to rotate · release to let it settle</span>
+          <button type="button" class="btn btn-secondary btn-sm" data-cw-reset>Reset</button>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- 03 · Motion & typography system -->
+  <article class="cw-piece" aria-labelledby="cw3-title">
+    <div class="cw-head reveal">
+      <p class="project-index">Exploration 03 · Motion &amp; type</p>
+      <h3 class="project-title" id="cw3-title">Motion &amp; typography system</h3>
+      <p class="cw-tech"><span>Built with</span> CSS transitions on transform and opacity sharing duration and easing custom properties; IntersectionObserver triggers the staggered reveal.</p>
+    </div>
+    <div class="demo-frame reveal">
+      <div class="demo-bar" aria-hidden="true"><i></i><i></i><i></i><span>Concept / Motion specimen</span><span class="demo-tag">{tag}</span></div>
+      <div class="cw-sys">
+        <section class="cw-cell cw-cell-pt" aria-labelledby="cw-pt-title">
+          <p class="cw-cell-label" id="cw-pt-title">Page transition</p>
+          <div class="cw-pt" data-cw-pt>
+            <div class="cw-page is-active" data-page="index">
+              <p class="cw-pt-kicker cw-st" style="--i:0">Index</p>
+              <p class="cw-pt-big cw-st" style="--i:1">Works</p>
+              <ul class="cw-pt-list">
+                {ptItems.map((it, i) => (
+                  <li class="cw-st" style={`--i:${i + 2}`}>
+                    <button type="button" class="cw-pt-item" data-go={it.id}><span>{it.name}</span><small>{it.note}</small><b aria-hidden="true">→</b></button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div class="cw-page" data-page="detail" hidden>
+              <button type="button" class="cw-pt-back cw-st" style="--i:0" data-back>← Index</button>
+              <p class="cw-pt-big cw-st" style="--i:1" data-detail-name>Field</p>
+              <p class="cw-pt-note cw-st" style="--i:2" data-detail-note>Generative grid study</p>
+            </div>
+            <div class="cw-wipe" aria-hidden="true"></div>
+          </div>
+        </section>
+
+        <section class="cw-cell cw-cell-type" aria-labelledby="cw-type-title">
+          <div class="cw-cell-row">
+            <p class="cw-cell-label" id="cw-type-title">Staggered reveal · type scale</p>
+            <button type="button" class="btn btn-ghost btn-sm" data-cw-replay>Replay</button>
+          </div>
+          <ol class="cw-type" data-cw-stagger>
+            {typeScale.map((t, i) => (
+              <li class={`cw-type-row cw-type-${t.name.toLowerCase()}`} style={`--i:${i}`}>
+                <span class="cw-type-sample">{t.sample}</span>
+                <span class="cw-type-spec">{t.name} · {t.size}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section class="cw-cell cw-cell-micro" aria-labelledby="cw-micro-title">
+          <p class="cw-cell-label" id="cw-micro-title">Hover micro-interactions</p>
+          <div class="cw-micro">
+            <a class="cw-mi-link" href="#cw3-title">Underline draws in</a>
+            <button type="button" class="cw-mi-arrow">Arrow nudges <span aria-hidden="true">→</span></button>
+            <button type="button" class="cw-mi-fill"><span>Fill grows</span></button>
+            <button type="button" class="cw-mi-plus" aria-label="Plus icon rotates"><span aria-hidden="true">+</span></button>
+          </div>
+          <dl class="cw-tokens">
+            <div><dt>Duration</dt><dd>150 · 260 · 460 ms</dd></div>
+            <div><dt>Easing</dt><dd>cubic-bezier(0.2, 0, 0, 1)</dd></div>
+            <div><dt>Spacing</dt><dd class="cw-space">{spacing.map((s) => <i style={`--s:${s}px`} title={`${s}px`}></i>)}<span>4 → 64</span></dd></div>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </article>
+</section>
+
+<script>
+  import { initCreative } from './creative';
+  initCreative();
+</script>
